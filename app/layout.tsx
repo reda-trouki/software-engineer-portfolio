@@ -22,6 +22,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: `${name} · ${tr(profile, 'role')}`, template: `%s · ${name}` },
     description: tr(profile, 'intro') || tr(profile, 'headline'),
+    verification: {
+      google: "gBL5wqWs974FoCKv7MylJKduI9_ZEXp72vpjFtjBlHA",
+    },
     icons: {
       icon: "/assets/favicon.ico",
       apple: "/assets/apple-touch-icon.png",
