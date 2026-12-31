@@ -27,15 +27,87 @@ async function findPost(slug: string) {
   return { db, post };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const found = await findPost((await params).slug);
+export async function generateMetadata({
+  params,
+}: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const found = await findPost(slug);
   const { t, tr } = await getI18n();
-  if (!found) return { title: t.blog.notFound };
-  const { post } = found;
+
+  if (!found) {
+    return {
+      title: t.blog.notFound,
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
+  const { db, post } = found;
+
+  const title = tr(post, 'title');
+  const description = tr(post, 'excerpt');
+  const author = tr(db.profile, 'name');
+  const topic = tr(post, 'topic');
+
+  const url = `/blog/${post.slug}`;
+
+  const isPublished = post.status === 'Published';
+
   return {
-    title: tr(post, 'title'),
-    description: tr(post, 'excerpt') || undefined,
-    openGraph: post.cover ? { images: [post.cover] } : undefined,
+    // Basic SEO
+    title,
+    description: description || undefined,
+
+    // Canonical URL
+    alternates: {
+      canonical: url,
+    },
+
+    // Search engine indexing
+    robots: {
+      index: isPublished,
+      follow: isPublished,
+      googleBot: {
+        index: isPublished,
+        follow: isPublished,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1,
+      },
+    },
+
+    // Open Graph
+    openGraph: {
+      type: 'article',
+      url,
+      title,
+      description: description || undefined,
+      siteName: 'Reda Trouki',
+      publishedTime: post.date,
+      authors: [author],
+      section: topic,
+      images: post.cover
+        ? [
+            {
+              url: post.cover,
+              width: 1200,
+              height: 630,
+              alt: title,
+            },
+          ]
+        : undefined,
+    },
+
+    // Additional metadata
+    authors: [
+      {
+        name: author,
+      },
+    ],
+
+    category: topic,
   };
 }
 

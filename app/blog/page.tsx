@@ -9,7 +9,14 @@ import { getDB } from '@/lib/store';
 import { label, wrap } from '@/lib/ui';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Blog' };
+export const metadata = {
+  title: "Blog",
+  description:
+    "Articles about software engineering, web development, and technology.",
+  alternates: {
+    canonical: "https://redatrouki-portfolio.vercel.app/blog",
+  },
+};
 
 export default async function BlogPage() {
   const db = await getDB();
